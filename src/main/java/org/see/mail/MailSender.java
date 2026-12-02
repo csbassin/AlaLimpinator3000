@@ -13,9 +13,11 @@ import javax.mail.Session;
 import javax.mail.Transport;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
+import javax.swing.JOptionPane;
 
 import org.see.Miscelaneous;
 import org.see.config.StaticConfigObjects;
+import org.see.gui.MailStatusDialog;
 import org.see.modelo.MoradorTarefaCombinacao;
 import org.see.modelo.Sorteio;
 
@@ -52,6 +54,8 @@ public class MailSender extends Thread{
 	}
 	
 	public void alertarMoradores(Sorteio sorteio) {
+		MailStatusDialog status = new MailStatusDialog();
+		status.setVisible(true);
 		String subject = "Tarefas da semana sorteadas - "+Miscelaneous.formatDate(sorteio.getDataHoraSorteio().toLocalDate()); 
 		String body = "Olá, ";
 		List<MoradorTarefaCombinacao> mtces = sorteio.getAssociacoes();
@@ -66,10 +70,12 @@ public class MailSender extends Thread{
 					}
 				}
 				body+="Data limite para entrega: "+Miscelaneous.formatDate(sorteio.getDataLimite());
+				status.update(mtces.get(i).getMorador().getEmail());
 				envioEmail(subject, body, mtces.get(i).getMorador().getEmail());
 				jaNotificados.add(mtces.get(i).getMorador().getIndex());
 			}
 		}
+		status.dispose();
 	}
 	public void dedurarMoradores(List<MoradorTarefaCombinacao> mtcs, LocalDate data) {
 		String subject = "Moradores que não cumpriram as tarefas - "+Miscelaneous.formatDate(data);
@@ -80,7 +86,11 @@ public class MailSender extends Thread{
 			}
 		}
 		body+="\nAtenciosamente,\nMoradores do Apartamento 4.";
+		MailStatusDialog status = new MailStatusDialog();
+		status.setVisible(true);
+		status.update(StaticConfigObjects.EMAIL_DESTINO);
 		envioEmail(subject, body, StaticConfigObjects.EMAIL_DESTINO);
+		status.dispose();
 	}
 	public void sendTeste() {
 		envioEmail("Teste", "Email de teste", "cauabassin@outlook.com");
@@ -113,7 +123,8 @@ public class MailSender extends Thread{
 			Transport.send(mensagem);
 			System.out.println("Email enviado para "+destinatario);
 		}catch(Exception e) {
-			e.printStackTrace();
+			//e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Envio de e-mail falhou: "+e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 }
