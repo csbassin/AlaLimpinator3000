@@ -41,6 +41,7 @@ public class BinFileReader {
             byte[] plainBytes = decryptRecord(encryptedBlock);
             this.recordBuffer = ByteBuffer.wrap(plainBytes);
         } catch (Exception e) {
+            e.printStackTrace();
             throw new IOException("Falha ao descriptografar registro (arquivo corrompido ou adulterado)", e);
         }
     }

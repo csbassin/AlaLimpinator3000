@@ -45,7 +45,7 @@ public class TarefaWriter implements WriterInterface<Tarefa> {
     }
 
     private long getFirstByteOfTarefa(int index){
-        return (long) index*Tarefa.getTarefaSizeInBytes();
+        return (long) index*(Tarefa.getTarefaSizeInBytes()+ BinFileWriter.CRYPTO_OVERHEAD);
     }
 
     public void genericWrite(Tarefa obj) throws StringMuitoLongaException, IOException {

@@ -45,7 +45,7 @@ public class MoradorTarefaCombinacaoWriter implements WriterInterface<MoradorTar
     }
 
     private long getFirstByteOfRegistro(int index){
-        return (long) index*MoradorTarefaCombinacao.getCombinacaoSizeInBytes();
+        return (long) index*(MoradorTarefaCombinacao.getCombinacaoSizeInBytes()+BinFileWriter.CRYPTO_OVERHEAD);
     }
 
     public void genericWrite(MoradorTarefaCombinacao obj) throws IOException, NullIndexException {

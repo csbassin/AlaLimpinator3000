@@ -9,6 +9,7 @@ import org.see.exception.SemAnotacaoIndexException;
 import org.see.repository.cache.flusher.CacheFlusher;
 import org.see.repository.interfaces.ReaderInterface;
 import org.see.repository.interfaces.WriterInterface;
+import org.see.repository.writer.BinFileWriter;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -75,8 +76,9 @@ public class Cache<T> extends ArrayList<CacheLine<T>> {
         try{
             if(valueIndex == null){ // Objeto ainda não está presente em ms
                 int size = (int) getSize.invoke(objeto);
-                valueIndex = (int) valueFakeSize/size;
-                valueFakeSize += size;
+                int encryptedSize = size+ BinFileWriter.CRYPTO_OVERHEAD;
+                valueIndex = (int) (valueFakeSize/encryptedSize);
+                valueFakeSize += encryptedSize;
                 fieldIndex.set(objeto, valueIndex);
                 fieldFakeSize.set(FakeFileLengths.class, valueFakeSize);
             }

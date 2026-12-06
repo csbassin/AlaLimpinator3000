@@ -46,7 +46,7 @@ public class SorteioWriter implements WriterInterface<Sorteio> {
     }
 
     private long getFirstByteOfSorteio(int index){
-        return (long) index*Sorteio.getSorteioSizeInBytes();
+        return (long) index*(Sorteio.getSorteioSizeInBytes()+ BinFileWriter.CRYPTO_OVERHEAD);
     }
 
     public void genericWrite(Sorteio obj) throws IOException {

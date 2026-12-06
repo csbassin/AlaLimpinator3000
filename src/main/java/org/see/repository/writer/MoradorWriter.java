@@ -28,7 +28,7 @@ public class MoradorWriter implements WriterInterface<Morador> {
         }
     }
     private long getFirstByteOfMorador(int index){
-        return index*Morador.getMoradorSizeInBytes();
+        return index*(Morador.getMoradorSizeInBytes()+ BinFileWriter.CRYPTO_OVERHEAD);
     }
 
     protected void genericWrite(Morador morador) throws IOException, StringMuitoLongaException { //não mexe o cursor
