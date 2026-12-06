@@ -1,24 +1,39 @@
 package org.see.repository.writer;
 
 import org.see.Miscelaneous;
+import org.see.config.StaticConfigObjects;
 import org.see.exception.StringMuitoLongaException;
+import org.see.security.IntegrityManager;
 
+import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 import java.io.*;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
 public class BinFileWriter implements AutoCloseable {
+    private static final String ALGORITHM = "AES/GCM/NoPadding";
+    private static final int GCM_IV_LENGTH = 12;
+    private static final int GCM_TAG_LENGTH = 128; // 16 bytes
+    public static final int CRYPTO_OVERHEAD = GCM_IV_LENGTH + (GCM_TAG_LENGTH / 8); // +28 bytes por registro
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private final SecretKey secretKey;
+
     private ByteArrayOutputStream buffer;
     private RandomAccessFile raf;
     private File file;
 
     public BinFileWriter(File file) throws FileNotFoundException {
         this.file = file;
-        raf = new RandomAccessFile(file, "rw");
+        this.raf = new RandomAccessFile(file, "rw");
         this.buffer = new ByteArrayOutputStream();
+        this.secretKey = new SecretKeySpec(StaticConfigObjects.MASTER_KEY, "AES");
     }
 
     public long getLength(){
@@ -81,8 +96,17 @@ public class BinFileWriter implements AutoCloseable {
     }
 
     public void flush() throws IOException {
-        raf.write(buffer.toByteArray());
-        clear();
+        byte[] plainBytes = buffer.toByteArray();
+        if (plainBytes.length == 0) return;
+
+        try {
+            byte[] encryptedRecord = encryptRecord(plainBytes);
+            raf.write(encryptedRecord);
+            clear();
+            IntegrityManager.updateFileHash(file);
+        } catch (Exception e) {
+            throw new IOException("Falha ao criptografar registro antes de gravar no disco", e);
+        }
     }
 
     public byte[] toByteArray() {
@@ -93,6 +117,22 @@ public class BinFileWriter implements AutoCloseable {
         buffer.reset();
     }
 
+    private byte[] encryptRecord(byte[] plainData) throws Exception {
+        byte[] iv = new byte[GCM_IV_LENGTH];
+        SECURE_RANDOM.nextBytes(iv);
+
+        Cipher cipher = Cipher.getInstance(ALGORITHM);
+        GCMParameterSpec spec = new GCMParameterSpec(GCM_TAG_LENGTH, iv);
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey, spec);
+
+        byte[] cipherText = cipher.doFinal(plainData);
+
+        ByteBuffer out = ByteBuffer.allocate(iv.length + cipherText.length);
+        out.put(iv);
+        out.put(cipherText);
+        return out.array();
+    }
+
     @Override
     public void close() throws IOException {
         try{
@@ -101,6 +141,9 @@ public class BinFileWriter implements AutoCloseable {
             e.printStackTrace();
         }finally {
             buffer.close();
+            raf.close();
+            //IntegrityManager.updateFileHash(file);
         }
     }
+
 }

@@ -103,7 +103,7 @@ public class ListagemSorteio {
 			public void valueChanged(ListSelectionEvent e) {
 				if(!e.getValueIsAdjusting() && table.getSelectedRowCount()>0){
 					System.out.println(e.getFirstIndex());
-					new EditarSorteio(sorteios.get(e.getFirstIndex()));
+					new EditarSorteio(sorteios.get(table.getSelectedRow()));
 					table.clearSelection();
 				}
 			}

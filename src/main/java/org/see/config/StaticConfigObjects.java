@@ -2,6 +2,10 @@ package org.see.config;
 
 import org.see.annotation.FakeSize;
 import org.see.modelo.Morador;
+import org.see.security.KeyGen;
+
+import javax.swing.*;
+import java.io.IOException;
 
 public class StaticConfigObjects {
     public static final String EMAIL_DESTINO = "dirme.proaes@id.uff.br";
@@ -16,4 +20,19 @@ public class StaticConfigObjects {
     public static String password = null;
     public static final int MAX_SENHA_SIZE = 50;
     public static final String SMTP_MAIL_SERVER = "smtp.gmail.com" ;
+    public static final byte[] MASTER_KEY;
+    public static final String HIDDEN_FOLDER_NAME = ".alalimpinator";
+
+    static {
+        byte[] tempKey = null;
+        try {
+            tempKey = KeyGen.getOrCreateMasterKey();
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(null, "Erro crítico ao carregar ou gerar a chave mestra de criptografia: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            System.exit(-1);
+        }finally {
+            MASTER_KEY = tempKey;
+        }
+    }
+
 }

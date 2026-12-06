@@ -25,14 +25,14 @@ public class MoradorReader implements ReaderInterface<Morador> {
                 f.createNewFile();
             }
             System.out.println(f.length());
-            reader = new BinFileReader(f);
+            reader = new BinFileReader(f, Morador.getMoradorSizeInBytes());
             FakeFileLengths.morador = reader.getLength();
         }
     }
 
 
     public Morador read(int index) throws Exception {
-        long firstByte = (long) index*(Morador.getMoradorSizeInBytes());
+        long firstByte = (long) index*(reader.getEncryptedRecordSize());
 
         if(firstByte > FakeFileLengths.morador-1){
             throw new IndiceInexistenteException("índice de morador inexistente.");
@@ -47,7 +47,7 @@ public class MoradorReader implements ReaderInterface<Morador> {
 
     @Override
     public int getQuantidadeElementos() throws IOException {
-        return (int) reader.getLength()/Morador.getMoradorSizeInBytes();
+        return (int) reader.getRecordCount();
     }
 
 

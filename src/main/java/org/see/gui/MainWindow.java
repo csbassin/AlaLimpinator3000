@@ -4,6 +4,7 @@ import org.see.config.StaticConfigObjects;
 import org.see.mail.MailSender;
 import org.see.modelo.MoradorTarefaCombinacao;
 import org.see.modelo.Sorteio;
+import org.see.security.StartupSecurityService;
 import org.see.service.MoradorTarefaCombinacaoService;
 import org.see.service.SenhaService;
 import org.see.service.SorteioService;
@@ -56,6 +57,7 @@ public class MainWindow {
 
 	private void initialize() {
 		try{
+			StartupSecurityService.verifyAndMigrateAllTables();
 			ss = new SorteioService();
 			senhaService = new SenhaService();
 			mtcss = new MoradorTarefaCombinacaoService();

@@ -47,7 +47,7 @@ public class EditarSorteio {
 		for(MoradorTarefaCombinacao mtc:sorteio.getAssociacoes()){
 			alterados.add(new MoradorTarefaCombinacao(mtc.getNumero(), mtc.getMorador(), mtc.getTarefa(), mtc.isFeita(), mtc.getSorteio()));
 		}
-		System.out.println(sorteio.toString());
+		//System.out.println(sorteio.toString());
 		initialize();
 	}
 

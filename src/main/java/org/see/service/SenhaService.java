@@ -26,7 +26,7 @@ public class SenhaService {
         }
 
         if(reader == null){
-            reader = new BinFileReader(f);
+            reader = new BinFileReader(f, StaticConfigObjects.MAX_SENHA_SIZE);
         }
         if(writer == null){
             writer = new BinFileWriter(f);
@@ -36,6 +36,7 @@ public class SenhaService {
 
     public String read(){
         try{
+            reader.setCursor(0);
             return reader.readString(true, 0, StaticConfigObjects.MAX_SENHA_SIZE);
         }catch(Exception e){
             e.printStackTrace();

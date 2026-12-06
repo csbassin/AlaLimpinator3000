@@ -29,14 +29,14 @@ public class TarefaReader implements ReaderInterface<Tarefa> {
                 f.createNewFile();
             }
             System.out.println(f.length());
-            reader = new BinFileReader(f);
+            reader = new BinFileReader(f, Tarefa.getTarefaSizeInBytes());
             FakeFileLengths.tarefa = reader.getLength();
         }
     }
 
     @Override
     public Tarefa read(int index) throws Exception {
-        long firstByte = (long) index*(Tarefa.getTarefaSizeInBytes());
+        long firstByte = (long) index*(reader.getEncryptedRecordSize());
 
         if(firstByte > FakeFileLengths.tarefa-1){
             throw new IndiceInexistenteException("índice de tarefa inexistente.");
@@ -50,7 +50,8 @@ public class TarefaReader implements ReaderInterface<Tarefa> {
             t = new Tarefa(nome, descricao, ms.read(reader.readInt()));
         }else{
             t = new Tarefa(nome, descricao);
-            reader.setCursor(reader.getCursor()+4); //movo 4 para pular o int desnecessário
+            //reader.setCursor(reader.getCursor()+4); //movo 4 para pular o int desnecessário
+            reader.readInt(); //leio o inteiro e descarto o retorno pra não quebrar com a criptografia
         }
         t.setNumero(index);
         return t;
@@ -58,7 +59,7 @@ public class TarefaReader implements ReaderInterface<Tarefa> {
 
     @Override
     public int getQuantidadeElementos() throws IOException {
-        return (int)reader.getLength()/Tarefa.getTarefaSizeInBytes();
+        return (int)reader.getRecordCount();
     }
 
     @Override

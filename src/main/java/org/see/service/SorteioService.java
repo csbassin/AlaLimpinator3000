@@ -49,7 +49,7 @@ public class SorteioService extends Service<Sorteio> {
     }
 
     public Sorteio readLast() throws Exception {
-        int lastIndex = (int) FakeFileLengths.sorteios/Sorteio.getSorteioSizeInBytes()-1;
+        int lastIndex = (int) getQuantidade()-1;
         if(lastIndex>-1){
             return read(lastIndex);
         }

@@ -35,14 +35,14 @@ public class MoradorTarefaCombinacaoReader implements ReaderInterface<MoradorTar
                 f.createNewFile();
             }
             System.out.println(f.length());
-            reader = new BinFileReader(f);
+            reader = new BinFileReader(f, MoradorTarefaCombinacao.getCombinacaoSizeInBytes());
             FakeFileLengths.moradoresETarefas = reader.getLength();
         }
     }
 
     @Override
     public MoradorTarefaCombinacao read(int index) throws Exception {
-        long firstByte = (long) index*(MoradorTarefaCombinacao.getCombinacaoSizeInBytes());
+        long firstByte = (long) index*(reader.getEncryptedRecordSize());
 
         if(firstByte > FakeFileLengths.moradoresETarefas-1){
             throw new IndiceInexistenteException("índice de tarefa inexistente.");
@@ -60,7 +60,7 @@ public class MoradorTarefaCombinacaoReader implements ReaderInterface<MoradorTar
 
     @Override
     public int getQuantidadeElementos() throws IOException {
-        return (int) reader.getLength()/MoradorTarefaCombinacao.getCombinacaoSizeInBytes();
+        return (int) reader.getRecordCount();
     }
 
 
